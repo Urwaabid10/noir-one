@@ -89,7 +89,7 @@ export function Orbit() {
     <>
       {/* Desktop and tablet: the revolving shelf */}
       <div
-        className="relative isolate mt-8 hidden h-[540px] touch-pan-y overflow-hidden rounded-strip bg-soft select-none tab:block"
+        className="relative isolate mt-8 hidden h-[540px] touch-pan-y overflow-hidden rounded-strip bg-stage select-none tab:block"
         style={{ cursor: drag.current ? 'grabbing' : 'grab' }}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
@@ -119,8 +119,18 @@ export function Orbit() {
         aria-roledescription="carousel"
         aria-label="Featured pieces"
       >
-        <div className="absolute bottom-0 left-1/2 h-[84%] w-[42%] -translate-x-1/2 rounded-t-full bg-strong" />
-        <div className="absolute inset-x-[8%] top-[22%] h-[52%] rounded-[50%] border border-hair" />
+        <img
+          src="./brand/boutique.jpg"
+          srcSet="./brand/boutique-1000.jpg 1000w, ./brand/boutique.jpg 2000w"
+          sizes="(min-width: 1128px) 1080px, 100vw"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          fetchPriority="high"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_60%]"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-canvas/10 via-transparent to-canvas/85" />
+        <div className="pointer-events-none absolute inset-x-[8%] top-[22%] h-[52%] rounded-[50%] border border-paper/70" />
         {ITEMS.map(([id], i) => {
           const p = byId(id)!;
           return (
