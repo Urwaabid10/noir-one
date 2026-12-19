@@ -5,7 +5,11 @@ import { ChevronLeft, ChevronRight, PauseIcon, PlayIcon } from './Icons';
 import { ProductPhoto } from './Photo';
 
 const ITEMS: [string, MetalKey][] = (
-  ['laurel-vine-set', 'midnight-drop-set', 'blossom-drape-choker', 'frost-vine-set', 'ribbon-bow-suite', 'fleur-chain', 'heritage-kundan-set', 'petite-bow-necklace']
+  [
+    'laurel-vine-set', 'rani-pearl-bridal-set', 'midnight-drop-set', 'blossom-drape-choker',
+    'bow-tassel-earrings', 'frost-vine-set', 'ribbon-bow-suite', 'velvet-jhumka-bangles',
+    'fleur-chain', 'heritage-kundan-set', 'lilac-hair-vine', 'petite-bow-necklace',
+  ]
 ).map((id) => [id, byId(id)!.hero]);
 const N = ITEMS.length;
 const STEP = (Math.PI * 2) / N;
@@ -44,7 +48,7 @@ export function Orbit() {
       const th = rot.current + i * STEP;
       const c = Math.cos(th), s = Math.sin(th);
       const depth = (c + 1) / 2;
-      el.style.left = `${50 + s * 38}%`;
+      el.style.left = `${50 + s * 40}%`;
       el.style.top = `${40 + c * 16}%`;
       el.style.transform = `translate(-50%, -50%) scale(${0.46 + 0.54 * depth})`;
       el.style.zIndex = String(Math.round(depth * 100));
@@ -140,7 +144,7 @@ export function Orbit() {
               type="button"
               aria-label={i === front ? `Explore ${p.name}` : `Bring ${p.name} forward`}
               onClick={() => { if (justDragged.current) return; if (i === frontRef.current) open(i); else bring(i); }}
-              className="absolute size-[230px] rounded-card will-change-transform"
+              className="absolute size-[170px] desk:size-[210px] rounded-card will-change-transform"
               style={{ left: '50%', top: '40%' }}
             >
               <span className="absolute inset-x-[6%] bottom-1 h-7 rounded-[50%] border border-hair bg-canvas" />
