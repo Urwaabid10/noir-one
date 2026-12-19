@@ -3,7 +3,7 @@ import { byId, CATEGORIES, defaultSize, METALS, money, PRODUCTS, sizeTitle, STON
 import { hrefFor, navigate, useOverlay, useStore } from '../store';
 import { CloseIcon, HeartIcon, MinusIcon, PlusIcon, SearchIcon, StarIcon } from './Icons';
 import { Pills, Swatches } from './Options';
-import { Piece } from './Piece';
+import { ProductPhoto } from './Photo';
 
 /* ---------- Printed-style receipt, used in the bag and on order confirmation ---------- */
 
@@ -92,8 +92,8 @@ export function CartDrawer() {
           )}
           {cartCount > 0 && !asReceipt && lines.map(({ line, product, meta, price }) => (
             <div key={line.key} className="flex gap-3.5 border-b border-hair-soft pb-4">
-              <a href={hrefFor({ name: 'product', id: product.id })} onClick={close} className="size-22 shrink-0 rounded-card bg-strong p-2.5" aria-label={product.name}>
-                <Piece product={product} metal={line.metal} />
+              <a href={hrefFor({ name: 'product', id: product.id })} onClick={close} className="size-22 shrink-0 overflow-hidden rounded-card bg-strong" aria-label={product.name}>
+                <ProductPhoto product={product} />
               </a>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex justify-between gap-2"><span className="leading-tight font-semibold">{product.name}</span><span className="font-semibold">{price}</span></div>
@@ -153,8 +153,7 @@ export function QuickViewModal() {
       <button type="button" aria-label="Close" className="absolute inset-0 cursor-default bg-ink/50" onClick={close} />
       <div role="dialog" aria-modal="true" aria-label={p.name} className="relative grid max-h-[calc(100%-16px)] w-[min(880px,100%)] grid-cols-1 gap-8 overflow-y-auto rounded-card bg-canvas p-6 tab:grid-cols-2">
         <div className="relative aspect-square overflow-hidden rounded-card bg-strong">
-          <div className="absolute bottom-0 left-1/2 h-4/5 w-3/5 -translate-x-1/2 rounded-t-full bg-stage" />
-          <div className="absolute inset-[12%]"><Piece product={p} metal={metal} /></div>
+          <ProductPhoto product={p} eager />
         </div>
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
@@ -206,12 +205,12 @@ export function SearchOverlay() {
           <div className="flex h-14 items-center gap-2 rounded-full border border-hair pr-2 pl-5 shadow-float">
             <SearchIcon size={20} />
             <label htmlFor="search" className="sr-only">Search jewelry</label>
-            <input id="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search rings, chains, metals" className="h-12 flex-1 border-0 bg-transparent text-base outline-none" />
+            <input id="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search necklaces, chokers, crystal" className="h-12 flex-1 border-0 bg-transparent text-base outline-none" />
             <button type="button" className="btn-icon bg-strong" aria-label="Close search" onClick={close}><CloseIcon /></button>
           </div>
           {results.map((p) => (
             <a key={p.id} href={hrefFor({ name: 'product', id: p.id })} onClick={close} className="flex items-center gap-3 rounded-lg p-2 text-ink no-underline hover:bg-soft">
-              <span className="size-12 shrink-0 rounded-lg bg-strong p-1.5"><Piece product={p} /></span>
+              <span className="size-12 shrink-0 overflow-hidden rounded-lg bg-strong"><ProductPhoto product={p} /></span>
               <span className="flex-1">
                 <span className="block font-semibold">{p.name}</span>
                 <span className="block text-sm text-muted">{CATEGORIES[p.category]} · {METALS[p.hero].name}</span>

@@ -3,7 +3,7 @@ import { byId, CATEGORIES, defaultSize, METALS, money, PRODUCTS, REVIEWS, sizeTi
 import { hrefFor, useStore } from '../store';
 import { ChevronLeft, HeartIcon, StarIcon } from '../components/Icons';
 import { Pills, Swatches } from '../components/Options';
-import { Piece, VIEWS } from '../components/Piece';
+import { ProductPhoto, VIEWS } from '../components/Photo';
 import { ProductCard } from '../components/ProductCard';
 
 const TABS = [
@@ -44,7 +44,6 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
 
   const saved = isWished(p.id);
   const related = [...PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id), ...PRODUCTS.filter((x) => x.category !== p.category)].slice(0, 4);
-  const v = VIEWS[view];
   const soldOut = p.stock === 0;
 
   return (
@@ -63,25 +62,23 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
               setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
             }}
             aria-label={zoom ? 'Zoom out' : `Zoom in on ${p.name}`}
-            className={`relative aspect-square max-h-[760px] w-full overflow-hidden rounded-card ${zoom ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
-            style={{ background: v.bg }}
+            className={`relative aspect-square max-h-[760px] w-full overflow-hidden rounded-card bg-strong ${zoom ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
           >
-            <span className="absolute inset-[14%] block transition-transform duration-500 ease-out" style={{ transform: zoom ? 'scale(1.8)' : v.tf, transformOrigin: zoom ? origin : '50% 50%' }}>
-              <Piece product={p} metal={metal} />
+            <span className="absolute inset-0 block transition-transform duration-500 ease-out" style={{ transform: zoom ? 'scale(2)' : 'none', transformOrigin: origin }}>
+              <ProductPhoto product={p} view={view} eager />
             </span>
           </button>
           <div className="flex gap-3">
-            {VIEWS.map((t, i) => (
+            {VIEWS.map((_view, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => { setView(i); setZoom(false); }}
                 aria-label={`Photo ${i + 1}`}
                 aria-pressed={i === view}
-                className={`size-[88px] overflow-hidden rounded-card border-2 p-2.5 ${i === view ? 'border-ink' : 'border-transparent'}`}
-                style={{ background: t.bg }}
+                className={`size-[88px] overflow-hidden rounded-card border-2 bg-strong p-0.5 ${i === view ? 'border-ink' : 'border-transparent'}`}
               >
-                <span className="block size-full" style={{ transform: t.tf }}><Piece product={p} metal={metal} /></span>
+                <span className="block size-full overflow-hidden rounded-[10px]"><ProductPhoto product={p} view={i} /></span>
               </button>
             ))}
           </div>
@@ -110,7 +107,7 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
             <HeartIcon size={18} filled={saved} /> {saved ? 'Saved to wishlist' : 'Save to wishlist'}
           </button>
           <ul className="m-0 flex list-none flex-col gap-1.5 border-t border-hair p-0 pt-3 text-sm leading-[1.43] text-body">
-            <li>We resize for free within 60 days.</li>
+            <li>We adjust lengths for free within 60 days.</li>
             <li>Insured shipping, free on standard delivery.</li>
             <li>Recycled metals, hallmarked.</li>
           </ul>
@@ -145,6 +142,7 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
             <div className="flex flex-col gap-4">
               <p className="m-0">{p.description}</p>
               <dl className="m-0 grid grid-cols-[140px_1fr] gap-x-4 gap-y-2 text-sm">
+                <dt className="text-muted">Includes</dt><dd className="m-0">{p.includes}</dd>
                 <dt className="text-muted">Metals</dt><dd className="m-0">{p.metals.map((m) => METALS[m].name).join(', ')}</dd>
                 <dt className="text-muted">Stone</dt><dd className="m-0">{STONES[p.stone].name}</dd>
                 <dt className="text-muted">Sizes</dt><dd className="m-0">{p.sizes.join(', ')}</dd>
@@ -154,14 +152,14 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
           )}
           {activeTab === 'care' && (
             <div className="flex flex-col gap-3">
-              <p className="m-0">Sterling silver and vermeil are cast from recycled stock and hallmarked. Matte black titanium is anodised; brushed steel is surgical grade 316L.</p>
-              <p className="m-0">Take pieces off to swim, shower or use lotion. Wipe with the cloth in your box and store each piece in its own pouch. Silver darkens with time; a polish brings it back.</p>
+              <p className="m-0">Sterling silver and 18k gold vermeil are cast from recycled stock and hallmarked. Stones are hand-set crystal, freshwater pearl and, on the Heritage set, kundan with glass jade beads.</p>
+              <p className="m-0">Put pieces on after perfume and lotion, and take them off to swim or shower. Wipe with the cloth in your box and store each piece flat in its own pouch so the chains do not tangle.</p>
             </div>
           )}
           {activeTab === 'shipping' && (
             <div className="flex flex-col gap-3">
               <p className="m-0">Standard delivery is free and arrives in 5 to 7 business days. Express and insured priority are available at checkout.</p>
-              <p className="m-0">Return unworn pieces within 30 days. We resize rings for free within 60 days of delivery.</p>
+              <p className="m-0">Return unworn pieces within 30 days. We adjust chain lengths and ring sizes for free within 60 days of delivery.</p>
             </div>
           )}
           {activeTab === 'reviews' && (

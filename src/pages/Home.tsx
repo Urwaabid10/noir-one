@@ -1,17 +1,15 @@
 import { useEffect } from 'react';
-import { byId, CATEGORIES, PRODUCTS, REVIEWS, type CategoryKey, type MetalKey } from '../data';
+import { byId, CATEGORIES, PRODUCTS, REVIEWS, type CategoryKey } from '../data';
 import { hrefFor } from '../store';
 import { Sparkle, StarIcon } from '../components/Icons';
 import { Orbit } from '../components/Orbit';
-import { Piece } from '../components/Piece';
+import { ProductPhoto } from '../components/Photo';
 import { ProductCard } from '../components/ProductCard';
 
-const CAT_ART: Record<CategoryKey, [string, MetalKey]> = {
-  rings: ['monolith-signet', 'gold'],
-  necklaces: ['drop-pendant', 'silver'],
-  earrings: ['facet-hoops', 'gold'],
-  bracelets: ['bar-cuff', 'steel'],
-  sets: ['meridian-set', 'gold'],
+const CAT_ART: Record<CategoryKey, string> = {
+  necklaces: 'fleur-chain',
+  chokers: 'blossom-drape-choker',
+  sets: 'laurel-vine-set',
 };
 
 function SectionHead({ title, href }: { title: string; href?: string }) {
@@ -30,8 +28,10 @@ export function Home({ anchor }: { anchor?: string }) {
   }, [anchor]);
 
   const bestsellers = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 8);
-  const newIn = [...PRODUCTS.filter((p) => p.badge === 'New'), byId('onyx-dome')!, byId('meridian-set')!];
-  const reviewTotal = PRODUCTS.reduce((a, p) => a + p.reviews, 0).toLocaleString('en-US');
+  const newIn = [...PRODUCTS.filter((p) => p.badge === 'New'), ...PRODUCTS.filter((p) => p.badge !== 'New')].slice(0, 6);
+  const reviewCount = PRODUCTS.reduce((a, p) => a + p.reviews, 0);
+  const reviewTotal = reviewCount.toLocaleString('en-US');
+  const avg = (PRODUCTS.reduce((a, p) => a + p.rating * p.reviews, 0) / reviewCount).toFixed(2);
 
   return (
     <main>
@@ -39,21 +39,21 @@ export function Home({ anchor }: { anchor?: string }) {
         <div className="mx-auto max-w-[640px] text-center">
           <p className="m-0 mb-2 text-sm font-medium text-muted">Since 2026</p>
           <h1 className="h-page">Quiet pieces, made to be worn by anyone.</h1>
-          <p className="mt-2 mb-0 text-body">Rings, chains, earrings and cuffs in recycled metals. Drag the shelf, or pick a piece to bring it forward.</p>
+          <p className="mt-2 mb-0 text-body">Necklaces, chokers and matching sets in gold, silver and crystal. Drag the shelf, or pick a piece to bring it forward.</p>
         </div>
         <Orbit />
       </section>
 
       <section className="mx-auto max-w-[1280px] px-6 pt-12">
         <SectionHead title="Shop by category" />
-        <div className="grid grid-cols-2 gap-4 tab:grid-cols-3 desk:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 min-[421px]:grid-cols-3">
           {(Object.keys(CAT_ART) as CategoryKey[]).map((c) => {
             const count = PRODUCTS.filter((p) => p.category === c).length;
             return (
               <a key={c} href={hrefFor({ name: 'shop', cat: c, list: 'all' })} className="flex flex-col gap-2.5 rounded-card text-ink no-underline hover:shadow-float">
-                <span className="block aspect-[4/5] w-full rounded-card bg-strong p-[16%]"><Piece product={byId(CAT_ART[c][0])!} metal={CAT_ART[c][1]} /></span>
+                <span className="block aspect-[4/5] w-full overflow-hidden rounded-card bg-strong"><ProductPhoto product={byId(CAT_ART[c])!} /></span>
                 <span className="px-1 pb-2">
-                  <span className="block leading-tight font-semibold">{c === 'sets' ? 'Sets' : CATEGORIES[c]}</span>
+                  <span className="block leading-tight font-semibold">{CATEGORIES[c]}</span>
                   <span className="block text-sm text-muted">{count} {count === 1 ? 'piece' : 'pieces'}</span>
                 </span>
               </a>
@@ -80,15 +80,14 @@ export function Home({ anchor }: { anchor?: string }) {
 
       <section id="collection" className="mx-auto max-w-[1280px] px-6 pt-16">
         <div className="grid grid-cols-1 items-center gap-12 border-t border-hair-soft pt-16 tab:grid-cols-2">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-card bg-strong">
-            <div className="absolute bottom-0 left-1/2 h-[86%] w-[56%] -translate-x-1/2 rounded-t-full bg-stage" />
-            <div className="absolute inset-[12%_22%_8%]"><Piece product={byId('monolith-signet')!} metal="steel" /></div>
+          <div className="relative aspect-[4/5] max-h-[620px] w-full overflow-hidden rounded-card bg-strong">
+            <ProductPhoto product={byId('ribbon-bow-suite')!} />
           </div>
           <div className="flex max-w-[480px] flex-col items-start gap-4">
             <span className="text-sm font-medium text-accent-ink">The capsule</span>
-            <h2 className="h-page">Monolith: steel and vermeil</h2>
-            <p className="m-0 text-body">Flat planes, softened edges and a weight you notice. Monolith pairs brushed steel with 18k gold vermeil, so one piece can sit beside the other on any hand.</p>
-            <p className="m-0 text-sm text-muted">Signets, chains and cuffs · Sizes 5 to 12 · 45 to 55 cm</p>
+            <h2 className="h-page">The bow edit</h2>
+            <p className="m-0 text-body">A crystal bow, tied the same way on every piece. Wear the necklace alone, or the full suite of necklace, earrings, bangle and ring for an occasion.</p>
+            <p className="m-0 text-sm text-muted">18k gold vermeil · Clear crystal · Gift boxed</p>
             <a href="#/shop?cat=sets" className="btn-secondary mt-2 text-ink no-underline">Shop the collection</a>
           </div>
         </div>
@@ -99,9 +98,9 @@ export function Home({ anchor }: { anchor?: string }) {
         <p className="mt-0 mb-8 max-w-[640px] text-body">NOIR-ONE started in 2026 with one idea: jewelry described by its form, metal and stone, never by who should wear it.</p>
         <div className="grid grid-cols-1 gap-8 tab:grid-cols-3">
           {[
-            ['Recycled metals', 'Sterling silver, 18k gold vermeil, titanium and steel, cast from recycled stock.'],
-            ['Sized by fit', 'Rings from size 5 to 12 and chains from 45 to 55 cm, so every piece fits every hand and neck.'],
-            ['Made to last', 'We resize for free within 60 days and polish any piece for life.'],
+            ['Recycled metals', 'Sterling silver, 18k gold vermeil and antique gold, cast from recycled stock.'],
+            ['Sized by fit', 'Chains from 40 to 50 cm and adjustable chokers, so every piece sits where you want it.'],
+            ['Made to last', 'We adjust lengths for free within 60 days and polish any piece for life.'],
           ].map(([t, d]) => (
             <div key={t} className="border-t border-hair pt-4">
               <h3 className="m-0 mb-1.5 text-base font-semibold">{t}</h3>
@@ -115,7 +114,7 @@ export function Home({ anchor }: { anchor?: string }) {
         <div className="flex flex-col items-center gap-2 border-t border-hair-soft pt-16 text-center">
           <div className="flex items-center gap-4">
             <Sparkle />
-            <span className="text-[64px] leading-[1.08] font-bold tracking-[-1px]">4.92</span>
+            <span className="text-[64px] leading-[1.08] font-bold tracking-[-1px]">{avg}</span>
             <Sparkle />
           </div>
           <h2 className="h-section">Loved by the people who wear them</h2>
@@ -131,7 +130,7 @@ export function Home({ anchor }: { anchor?: string }) {
           ))}
         </div>
         <div className="mt-8 text-center">
-          <a href={hrefFor({ name: 'product', id: 'monolith-signet', tab: 'reviews' })} className="btn-secondary text-ink no-underline">Read all reviews</a>
+          <a href={hrefFor({ name: 'product', id: 'laurel-vine-set', tab: 'reviews' })} className="btn-secondary text-ink no-underline">Read all reviews</a>
         </div>
       </section>
     </main>

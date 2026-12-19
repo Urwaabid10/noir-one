@@ -2,12 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { byId, CATEGORIES, METALS, type MetalKey } from '../data';
 import { usePrefersReducedMotion, useStore } from '../store';
 import { ChevronLeft, ChevronRight, PauseIcon, PlayIcon } from './Icons';
-import { Piece } from './Piece';
+import { ProductPhoto } from './Photo';
 
-const ITEMS: [string, MetalKey][] = [
-  ['monolith-signet', 'gold'], ['axis-chain', 'silver'], ['pearl-studs', 'gold'], ['bar-cuff', 'steel'],
-  ['drop-pendant', 'gold'], ['orbit-band', 'black'], ['facet-hoops', 'silver'], ['meridian-set', 'gold'],
-];
+const ITEMS: [string, MetalKey][] = (
+  ['laurel-vine-set', 'midnight-drop-set', 'blossom-drape-choker', 'frost-vine-set', 'ribbon-bow-suite', 'fleur-chain', 'heritage-kundan-set', 'petite-bow-necklace']
+).map((id) => [id, byId(id)!.hero]);
 const N = ITEMS.length;
 const STEP = (Math.PI * 2) / N;
 
@@ -122,7 +121,7 @@ export function Orbit() {
       >
         <div className="absolute bottom-0 left-1/2 h-[84%] w-[42%] -translate-x-1/2 rounded-t-full bg-strong" />
         <div className="absolute inset-x-[8%] top-[22%] h-[52%] rounded-[50%] border border-hair" />
-        {ITEMS.map(([id, metal], i) => {
+        {ITEMS.map(([id], i) => {
           const p = byId(id)!;
           return (
             <button
@@ -134,8 +133,10 @@ export function Orbit() {
               className="absolute size-[230px] rounded-card will-change-transform"
               style={{ left: '50%', top: '40%' }}
             >
-              <span className="absolute inset-x-[18%] bottom-2.5 h-7 rounded-[50%] border border-hair bg-canvas" />
-              <span className="absolute inset-x-[12%] top-0 bottom-[22px] block"><Piece product={p} metal={metal} /></span>
+              <span className="absolute inset-x-[6%] bottom-1 h-7 rounded-[50%] border border-hair bg-canvas" />
+              <span className="absolute inset-x-[14%] top-0 bottom-[18px] block overflow-hidden rounded-card bg-strong shadow-float">
+                <ProductPhoto product={p} eager />
+              </span>
             </button>
           );
         })}
@@ -161,11 +162,11 @@ export function Orbit() {
 
       {/* Phones: a swipe carousel with the active piece centred */}
       <div className="no-scrollbar -mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[12%] pb-2 tab:hidden" aria-label="Featured pieces">
-        {ITEMS.map(([id, metal], i) => {
+        {ITEMS.map(([id], i) => {
           const p = byId(id)!;
           return (
             <button key={id} type="button" onClick={() => open(i)} className="flex shrink-0 basis-[76%] snap-center flex-col gap-2 text-center">
-              <span className="block aspect-square w-full rounded-card bg-strong p-[14%]"><Piece product={p} metal={metal} /></span>
+              <span className="block aspect-square w-full overflow-hidden rounded-card bg-strong"><ProductPhoto product={p} /></span>
               <span className="font-semibold">{p.name}</span>
               <span className="-mt-2 text-sm text-muted">{CATEGORIES[p.category]} · Tap to explore</span>
             </button>

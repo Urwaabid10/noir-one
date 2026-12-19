@@ -15,11 +15,15 @@ const PRICES: Record<PriceKey, [string, (p: Product) => boolean]> = {
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 interface Filters { price: PriceKey; metals: MetalKey[]; stones: StoneKey[]; inStock: boolean; sort: Sort }
 const EMPTY: Filters = { price: 'any', metals: [], stones: [], inStock: false, sort: 'featured' };
-const KEY = 'noir-one-filters-v1';
+const KEY = 'noir-one-filters-v2';
 
 function useFilters() {
   const [f, setF] = useState<Filters>(() => {
-    try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return EMPTY; }
+    try {
+      const d = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+      // Drop any saved metal or stone that is no longer in the catalogue.
+      return { ...d, metals: d.metals.filter((m: string) => m in METALS), stones: d.stones.filter((s: string) => s in STONES) };
+    } catch { return EMPTY; }
   });
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(f)); } catch { /* ignore */ } }, [f]);
   return [f, setF] as const;
@@ -54,7 +58,7 @@ export function Shop({ cat, list }: { cat: string; list: string }) {
   const active = [
     ...(f.price !== 'any' ? [{ label: PRICES[f.price][0], remove: () => setF({ ...f, price: 'any' }) }] : []),
     ...f.metals.map((m) => ({ label: METALS[m].name, remove: () => setF({ ...f, metals: f.metals.filter((x) => x !== m) }) })),
-    ...f.stones.map((s) => ({ label: s === 'none' ? 'No stone' : STONES[s].name, remove: () => setF({ ...f, stones: f.stones.filter((x) => x !== s) }) })),
+    ...f.stones.map((s) => ({ label: STONES[s].name, remove: () => setF({ ...f, stones: f.stones.filter((x) => x !== s) }) })),
     ...(f.inStock ? [{ label: 'In stock only', remove: () => setF({ ...f, inStock: false }) }] : []),
   ];
   const clearAll = () => { setF({ ...EMPTY, sort: f.sort }); setOpen(null); navigate({ name: 'shop', cat: 'all', list: 'all' }); };
@@ -116,7 +120,7 @@ export function Shop({ cat, list }: { cat: string; list: string }) {
               <Chip key={m} on={f.metals.includes(m)} onClick={() => setF({ ...f, metals: toggle(f.metals, m) })}>{METALS[m].name}</Chip>
             ))}
             {open === 'stone' && (Object.keys(STONES) as StoneKey[]).map((s) => (
-              <Chip key={s} on={f.stones.includes(s)} onClick={() => setF({ ...f, stones: toggle(f.stones, s) })}>{s === 'none' ? 'None' : STONES[s].name}</Chip>
+              <Chip key={s} on={f.stones.includes(s)} onClick={() => setF({ ...f, stones: toggle(f.stones, s) })}>{STONES[s].name}</Chip>
             ))}
             {open === 'stock' && (
               <>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { defaultSize, metaLine, money, type Product } from '../data';
 import { hrefFor, useStore } from '../store';
 import { PhotoHeart, StarIcon } from './Icons';
-import { Piece, VIEWS } from './Piece';
+import { ProductPhoto } from './Photo';
 
 export function ProductCard({ product: p }: { product: Product }) {
   const { isWished, toggleWish, add } = useStore();
@@ -11,13 +11,11 @@ export function ProductCard({ product: p }: { product: Product }) {
   const swiped = useRef(false);
   const saved = isWished(p.id);
   const badge = p.stock === 0 ? 'Sold out' : p.badge;
-  const v = VIEWS[view];
 
   return (
     <article className="group flex w-full flex-col gap-2.5">
       <div
-        className="relative aspect-square w-full overflow-hidden rounded-card transition-[background,box-shadow] duration-300 group-hover:shadow-float"
-        style={{ background: v.bg }}
+        className="relative aspect-square w-full overflow-hidden rounded-card bg-strong transition-shadow duration-300 group-hover:shadow-float"
         onPointerDown={(e) => { swipeX.current = e.clientX; swiped.current = false; }}
         onPointerUp={(e) => {
           if (swipeX.current === null) return;
@@ -36,9 +34,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           onClick={(e) => { if (swiped.current) e.preventDefault(); }}
           draggable={false}
         >
-          <span className="absolute inset-[12%] block transition-transform duration-500 ease-out" style={{ transform: v.tf }}>
-            <Piece product={p} />
-          </span>
+          <ProductPhoto product={p} view={view} />
         </a>
         {badge && (
           <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-canvas px-2.5 py-1.5 text-[11px] leading-[1.18] font-semibold shadow-float">

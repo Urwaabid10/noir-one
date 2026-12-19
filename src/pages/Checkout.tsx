@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DELIVERY, money, type DeliveryId } from '../data';
 import { useStore } from '../store';
-import { Piece } from '../components/Piece';
+import { ProductPhoto } from '../components/Photo';
 import { Receipt, useCartLines, type ReceiptLine } from '../components/Overlays';
 
 type Pay = 'card' | 'apple' | 'google';
@@ -244,7 +244,7 @@ export function Checkout() {
             <h2 className="m-0 text-base font-semibold">Order summary</h2>
             {lines.map(({ line, product, meta, price }) => (
               <div key={line.key} className="flex items-center gap-3">
-                <span className="size-14 shrink-0 rounded-lg bg-strong p-1.5"><Piece product={product} metal={line.metal} /></span>
+                <span className="size-14 shrink-0 overflow-hidden rounded-lg bg-strong"><ProductPhoto product={product} /></span>
                 <span className="min-w-0 flex-1 text-sm leading-[1.43]"><span className="block font-semibold">{product.name}</span><span className="block text-muted">{meta} · Qty {line.qty}</span></span>
                 <span className="text-sm font-semibold">{price}</span>
               </div>

@@ -30,7 +30,7 @@ Saved between visits in `localStorage`: bag, wishlist, shop filters, and checkou
 
 ## Before going live
 
-- **Product photos.** `Piece.tsx` draws placeholder illustrations. Replace them with `<img>` tags pointing to real photography (square for cards, 4:5 for collections).
+- **Product photos.** The photos live in `public/products/` and are listed in `src/data.ts`. They are about 400px wide, so swap in larger originals (1200px or more) to keep the product zoom and close-up views sharp.
 - **Content.** Prices, ratings, reviews and service promises in `src/data.ts` and the pages are sample copy.
 - **Payments and orders.** Checkout is a front-end demo: it takes no payment and sends no order. Connect a provider such as Shopify (Storefront API) or Stripe Checkout, and a product source, before taking real orders.
 - **Contrast.** White text on coral `#ff385c` is about 3.5:1. Use `--color-primary-active` (`#e00b41`) for button fills if you need WCAG AA for 16px labels.
