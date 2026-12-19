@@ -1,6 +1,6 @@
 export type MetalKey = 'gold' | 'silver' | 'antique';
-export type StoneKey = 'crystal' | 'pearl' | 'sapphire' | 'pink' | 'kundan';
-export type CategoryKey = 'necklaces' | 'chokers' | 'sets';
+export type StoneKey = 'crystal' | 'pearl' | 'sapphire' | 'pink' | 'kundan' | 'emerald' | 'ruby' | 'lilac';
+export type CategoryKey = 'necklaces' | 'chokers' | 'sets' | 'earrings' | 'bracelets' | 'hair';
 
 export interface Product {
   id: string;
@@ -34,17 +34,26 @@ export const STONES: Record<StoneKey, { name: string }> = {
   pearl: { name: 'Pearl' },
   sapphire: { name: 'Sapphire-blue crystal' },
   pink: { name: 'Pink crystal' },
-  kundan: { name: 'Kundan and jade beads' },
+  kundan: { name: 'Kundan' },
+  emerald: { name: 'Emerald-green crystal' },
+  ruby: { name: 'Ruby-red crystal' },
+  lilac: { name: 'Lilac crystal' },
 };
 
 export const CATEGORIES: Record<CategoryKey, string> = {
   necklaces: 'Necklaces',
   chokers: 'Chokers',
   sets: 'Jewelry sets',
+  earrings: 'Earrings',
+  bracelets: 'Bangles and bracelets',
+  hair: 'Hair accessories',
 };
 
 const LENGTH = ['40 cm', '45 cm', '50 cm'];
 const CHOKER = ['Adjustable 32 to 38 cm'];
+const WRIST = ['16 cm', '17.5 cm', '19 cm'];
+const BANGLE = ['Bangle 2.4', 'Bangle 2.6', 'Bangle 2.8'];
+const ONE = ['One size'];
 const img = (id: string) => `./products/${id}.jpg`;
 
 export const PRODUCTS: Product[] = [
@@ -56,12 +65,23 @@ export const PRODUCTS: Product[] = [
   { id: 'midnight-drop-set', name: 'Midnight drop set', image: img('midnight-drop-set'), alt: 'Silver crystal chain with a sapphire-blue teardrop pendant, and matching teardrop earrings held in a hand', category: 'necklaces', price: 210, rating: 4.91, reviews: 188, badge: 'Bestseller', metals: ['silver'], hero: 'silver', stone: 'sapphire', includes: 'Pendant necklace and earrings', sizes: LENGTH, stock: 14, description: 'A deep blue teardrop ringed in clear crystal on a fine tennis-style chain, with earrings to match.' },
   { id: 'fleur-chain', name: 'Fleur chain', image: img('fleur-chain'), alt: 'Gold necklace of crystal flowers with a small teardrop at the centre, worn at the collarbone', category: 'necklaces', price: 165, rating: 4.88, reviews: 164, badge: '', metals: ['gold'], hero: 'gold', stone: 'crystal', includes: 'Necklace', sizes: LENGTH, stock: 20, description: 'A ring of crystal flowers linked in gold, meeting at a small teardrop. Lies flat and layers well.' },
   { id: 'petite-bow-necklace', name: 'Petite bow necklace', image: img('petite-bow-necklace'), alt: 'Fine gold wave chain set with crystal flowers and a small crystal bow at the centre, worn at the neck', category: 'necklaces', price: 140, rating: 4.86, reviews: 66, badge: 'New', metals: ['gold'], hero: 'gold', stone: 'crystal', includes: 'Necklace', sizes: LENGTH, stock: 2, description: 'A fine wave chain dotted with crystal flowers and a tiny bow at the centre. Light enough to forget you are wearing it.' },
+  { id: 'emerald-pearl-choker', name: 'Emerald pearl choker', image: img('emerald-pearl-choker'), alt: 'Five strands of small pearls joined by an emerald-green crystal framed in clear crystal petals, with a matching earring, held in a hand', category: 'chokers', price: 260, rating: 4.94, reviews: 47, badge: 'New', metals: ['silver'], hero: 'silver', stone: 'emerald', includes: 'Choker and earrings', sizes: CHOKER, stock: 6, description: 'Five rows of seed pearls meet at a deep green stone set in a burst of clear crystal petals. The earrings carry the same stone.' },
+  { id: 'rani-pearl-bridal-set', name: 'Rani pearl bridal set', image: img('rani-pearl-bridal-set'), alt: 'Gold bridal set of a pearl-fringed choker, earrings, a maang tikka and a jhoomar, each set with square crystals, on ivory satin beside pink flowers', category: 'sets', price: 340, rating: 4.97, reviews: 103, badge: 'Bestseller', metals: ['gold'], hero: 'gold', stone: 'pearl', includes: 'Choker, earrings, maang tikka and jhoomar', sizes: CHOKER, stock: 4, description: 'A full bridal suite in pale gold, every piece fringed with pearls and centred on a square crystal. Made to be worn together on the day.' },
+  { id: 'velvet-jhumka-bangles', name: 'Velvet jhumka bangles', image: img('velvet-jhumka-bangles'), alt: 'Stacks of maroon velvet bangles between antique gold kundan bangles with pearl clusters and hanging jhumka drops', category: 'bracelets', price: 150, rating: 4.93, reviews: 121, badge: 'Bestseller', metals: ['antique'], hero: 'antique', stone: 'kundan', includes: 'Two bangle stacks with jhumka drops', sizes: BANGLE, stock: 10, description: 'Deep maroon velvet bangles held between kundan and pearl kadas, with little jhumkas that swing as you move. Sold as a pair of stacks.' },
+  { id: 'ruby-vine-bracelet', name: 'Ruby vine bracelet', image: img('ruby-vine-bracelet'), alt: 'Thin gold vine bracelet set with oval ruby-red crystals and small green crystal leaves, lying in a white dish', category: 'bracelets', price: 120, rating: 4.9, reviews: 76, badge: 'New', metals: ['gold'], hero: 'gold', stone: 'ruby', includes: 'Bracelet', sizes: WRIST, stock: 11, description: 'A slim gold vine of ruby-red ovals and tiny green leaves. Fastens with a fold-over clasp that stays put.' },
+  { id: 'bow-tassel-earrings', name: 'Bow tassel earrings', image: img('bow-tassel-earrings'), alt: 'Gold crystal bow earrings with two fine chains, one ending in a pearl and one in a crystal teardrop, on a cream jewelry box', category: 'earrings', price: 95, rating: 4.95, reviews: 158, badge: 'Bestseller', metals: ['gold'], hero: 'gold', stone: 'crystal', includes: 'Pair of earrings', sizes: ONE, stock: 18, description: 'A pavé bow at the lobe with two fine chains below: one ends in a pearl, the other in a crystal teardrop.' },
+  { id: 'pearl-wreath-earrings', name: 'Pearl wreath earrings', image: img('pearl-wreath-earrings'), alt: 'Gold earrings of a small wreath of pearls and crystals topped with a gold bow, on cream satin', category: 'earrings', price: 85, rating: 4.89, reviews: 92, badge: '', metals: ['gold'], hero: 'gold', stone: 'pearl', includes: 'Pair of earrings', sizes: ONE, stock: 15, description: 'A little wreath of alternating pearls and crystals, tied at the top with a polished gold bow.' },
+  { id: 'bow-solitaire-drops', name: 'Bow solitaire drops', image: img('bow-solitaire-drops'), alt: 'Small gold bow earrings with crystal loops and a round crystal hanging below, in a cream box', category: 'earrings', price: 90, rating: 4.91, reviews: 64, badge: 'New', metals: ['gold'], hero: 'gold', stone: 'crystal', includes: 'Pair of earrings', sizes: ONE, stock: 13, description: 'A tiny gold bow with crystal loops, and a single round crystal that drops just below it.' },
+  { id: 'cherry-pearl-studs', name: 'Cherry pearl studs', image: img('cherry-pearl-studs'), alt: 'Gold stud earrings shaped like cherries, with a pearl, a round crystal and pavé leaves, on grey satin', category: 'earrings', price: 70, rating: 4.87, reviews: 83, badge: 'New', metals: ['gold'], hero: 'gold', stone: 'pearl', includes: 'Pair of earrings', sizes: ONE, stock: 2, description: 'A pearl and a crystal hang together like cherries from a gold stem with pavé leaves. Small, light and made for every day.' },
+  { id: 'lilac-hair-vine', name: 'Lilac hair vine', image: img('lilac-hair-vine'), alt: 'Bendable gold hair vine of lilac and pink crystal flowers with draped chains and lilac teardrops, held in a hand', category: 'hair', price: 110, rating: 4.92, reviews: 39, badge: 'New', metals: ['gold'], hero: 'gold', stone: 'lilac', includes: 'Hair vine', sizes: ['One size, bendable'], stock: 7, description: 'Lilac and pink crystal flowers on a bendable wire, with draped chains and small teardrops. Shape it into a crown or weave it through a braid.' },
 ];
 
 export const REVIEWS = [
   { name: 'Sam R.', piece: 'Laurel vine set', date: 'November 2026', text: 'The leaves catch the light every time I turn my head. The pearl drop sits exactly where it should.' },
   { name: 'Jordan K.', piece: 'Heritage kundan set', date: 'October 2026', text: 'Wore it for a wedding and was asked about it all night. The beads are heavier and richer than the photos show.' },
   { name: 'Rin M.', piece: 'Midnight drop set', date: 'October 2026', text: 'The blue is deep without being dark. The earrings are comfortable enough to keep on until the end of the evening.' },
+  { name: 'Noor A.', piece: 'Rani pearl bridal set', date: 'December 2026', text: 'Wore every piece on my wedding day. The pearls moved beautifully and nothing pulled or pinched.' },
+  { name: 'Casey L.', piece: 'Bow tassel earrings', date: 'November 2026', text: 'Light enough to wear all day, and the little pearl and teardrop catch the light when I talk.' },
   { name: 'Alex T.', piece: 'Ribbon bow suite', date: 'September 2026', text: 'Bought it as a gift and the box alone got a reaction. Every piece matches perfectly.' },
 ];
 
@@ -76,5 +96,5 @@ export const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
 export const money = (n: number) => '$' + n.toLocaleString('en-US');
 export const defaultSize = (p: Product) => p.sizes[Math.min(1, p.sizes.length - 1)];
 export const sizeTitle = (p: Product) =>
-  p.sizes[0].startsWith('Ring') ? 'Ring size (US)' : p.sizes[0].startsWith('Adjustable') ? 'Fit' : 'Length';
+  p.sizes[0].startsWith('Ring') ? 'Ring size (US)' : p.sizes[0].startsWith('Bangle') ? 'Bangle size' : p.sizes[0].startsWith('Adjustable') || p.sizes[0].startsWith('One size') ? 'Fit' : 'Length';
 export const metaLine = (p: Product, metal: MetalKey = p.hero) => `${METALS[metal].name} · ${STONES[p.stone].name}`;

@@ -10,6 +10,9 @@ const CAT_ART: Record<CategoryKey, string> = {
   necklaces: 'fleur-chain',
   chokers: 'blossom-drape-choker',
   sets: 'laurel-vine-set',
+  earrings: 'bow-tassel-earrings',
+  bracelets: 'velvet-jhumka-bangles',
+  hair: 'lilac-hair-vine',
 };
 
 function SectionHead({ title, href }: { title: string; href?: string }) {
@@ -28,7 +31,7 @@ export function Home({ anchor }: { anchor?: string }) {
   }, [anchor]);
 
   const bestsellers = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 8);
-  const newIn = [...PRODUCTS.filter((p) => p.badge === 'New'), ...PRODUCTS.filter((p) => p.badge !== 'New')].slice(0, 6);
+  const newIn = [...PRODUCTS.filter((p) => p.badge === 'New'), ...PRODUCTS.filter((p) => p.badge !== 'New')].slice(0, 8);
   const reviewCount = PRODUCTS.reduce((a, p) => a + p.reviews, 0);
   const reviewTotal = reviewCount.toLocaleString('en-US');
   const avg = (PRODUCTS.reduce((a, p) => a + p.rating * p.reviews, 0) / reviewCount).toFixed(2);
@@ -39,14 +42,14 @@ export function Home({ anchor }: { anchor?: string }) {
         <div className="mx-auto max-w-[640px] text-center">
           <p className="m-0 mb-2 text-sm font-medium text-muted">Since 2026</p>
           <h1 className="h-page">Quiet pieces, made to be worn by anyone.</h1>
-          <p className="mt-2 mb-0 text-body">Necklaces, chokers and matching sets in gold, silver and crystal. Drag the shelf, or pick a piece to bring it forward.</p>
+          <p className="mt-2 mb-0 text-body">Necklaces, earrings, bangles and bridal sets in gold, silver, pearl and crystal. Drag the shelf, or pick a piece to bring it forward.</p>
         </div>
         <Orbit />
       </section>
 
       <section className="mx-auto max-w-[1280px] px-6 pt-12">
         <SectionHead title="Shop by category" />
-        <div className="grid grid-cols-1 gap-4 min-[421px]:grid-cols-3">
+        <div className="grid grid-cols-2 gap-4 tab:grid-cols-3 desk:grid-cols-6">
           {(Object.keys(CAT_ART) as CategoryKey[]).map((c) => {
             const count = PRODUCTS.filter((p) => p.category === c).length;
             return (
