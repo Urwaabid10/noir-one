@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { byId, CATEGORIES, PRODUCTS, REVIEWS, type CategoryKey } from '../data';
-import { hrefFor } from '../store';
+import { byId, CATEGORIES, FEATURED_REVIEWS, PRODUCTS, type CategoryKey } from '../data';
+import { hrefFor, scrollTop } from '../store';
 import { Sparkle, StarIcon } from '../components/Icons';
 import { Orbit } from '../components/Orbit';
 import { ProductPhoto } from '../components/Photo';
@@ -27,10 +27,11 @@ function SectionHead({ title, href }: { title: string; href?: string }) {
 export function Home({ anchor }: { anchor?: string }) {
   useEffect(() => {
     if (anchor) document.getElementById(anchor)?.scrollIntoView({ block: 'start' });
-    else window.scrollTo(0, 0);
+    else scrollTop();
   }, [anchor]);
 
-  const bestsellers = [...PRODUCTS].sort((a, b) => b.reviews - a.reviews).slice(0, 8);
+  // Pieces marked Bestseller first, then the most reviewed of the rest.
+  const bestsellers = [...PRODUCTS].sort((a, b) => Number(b.badge === 'Bestseller') - Number(a.badge === 'Bestseller') || b.reviews - a.reviews).slice(0, 8);
   const newIn = [...PRODUCTS.filter((p) => p.badge === 'New'), ...PRODUCTS.filter((p) => p.badge !== 'New')].slice(0, 8);
   const reviewCount = PRODUCTS.reduce((a, p) => a + p.reviews, 0);
   const reviewTotal = reviewCount.toLocaleString('en-US');
@@ -89,9 +90,9 @@ export function Home({ anchor }: { anchor?: string }) {
           <div className="flex max-w-[480px] flex-col items-start gap-4">
             <span className="text-sm font-medium text-accent-ink">The capsule</span>
             <h2 className="h-page">The bow edit</h2>
-            <p className="m-0 text-body">A crystal bow, tied the same way on every piece. Wear the necklace alone, or the full suite of necklace, earrings, bangle and ring for an occasion.</p>
+            <p className="m-0 text-body">A crystal bow, tied the same way on every piece: the four-piece Ribbon bow suite, a petite bow necklace and three pairs of bow earrings.</p>
             <p className="m-0 text-sm text-muted">18k gold vermeil · Clear crystal · Gift boxed</p>
-            <a href="#/shop?cat=sets" className="btn-secondary mt-2 text-ink no-underline">Shop the collection</a>
+            <a href={hrefFor({ name: 'shop', cat: 'all', list: 'bow' })} className="btn-secondary mt-2 text-ink no-underline">Shop the bow edit</a>
           </div>
         </div>
       </section>
@@ -102,7 +103,7 @@ export function Home({ anchor }: { anchor?: string }) {
         <div className="grid grid-cols-1 gap-8 tab:grid-cols-3">
           {[
             ['Recycled metals', 'Sterling silver, 18k gold vermeil and antique gold, cast from recycled stock.'],
-            ['Sized by fit', 'Chains from 40 to 50 cm and adjustable chokers, so every piece sits where you want it.'],
+            ['Sized by fit', 'Chains from 40 to 50 cm, adjustable chokers, and bracelets and bangles in three sizes each.'],
             ['Made to last', 'We adjust lengths for free within 60 days and polish any piece for life.'],
           ].map(([t, d]) => (
             <div key={t} className="border-t border-hair pt-4">
@@ -124,16 +125,16 @@ export function Home({ anchor }: { anchor?: string }) {
           <p className="m-0 text-sm text-muted">Average across {reviewTotal} verified reviews</p>
         </div>
         <div className="mt-10 grid grid-cols-1 gap-x-16 gap-y-10 tab:grid-cols-2">
-          {REVIEWS.map((r) => (
+          {FEATURED_REVIEWS.map((r) => (
             <figure key={r.name} className="m-0 flex flex-col gap-2">
-              <div className="flex gap-0.5" role="img" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map((i) => <StarIcon key={i} />)}</div>
+              <div className="flex gap-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>{Array.from({ length: r.rating }, (_, i) => <StarIcon key={i} />)}</div>
               <blockquote className="m-0 text-body">{r.text}</blockquote>
-              <figcaption className="text-sm text-muted"><strong className="font-semibold text-ink">{r.name}</strong> · {r.piece} · {r.date}</figcaption>
+              <figcaption className="text-sm text-muted"><strong className="font-semibold text-ink">{r.name}</strong> · <a href={hrefFor({ name: 'product', id: r.id, tab: 'reviews' })} className="text-muted underline hover:text-ink">{byId(r.id)!.name}</a> · {r.date}</figcaption>
             </figure>
           ))}
         </div>
         <div className="mt-8 text-center">
-          <a href={hrefFor({ name: 'product', id: 'laurel-vine-set', tab: 'reviews' })} className="btn-secondary text-ink no-underline">Read all reviews</a>
+          <a href={hrefFor({ name: 'shop', cat: 'all', list: 'all' })} className="btn-secondary text-ink no-underline">Shop all {PRODUCTS.length} pieces</a>
         </div>
       </section>
     </main>

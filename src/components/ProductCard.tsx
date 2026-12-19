@@ -5,7 +5,7 @@ import { PhotoHeart, StarIcon } from './Icons';
 import { ProductPhoto } from './Photo';
 
 export function ProductCard({ product: p }: { product: Product }) {
-  const { isWished, toggleWish, add } = useStore();
+  const { isWished, toggleWish, add, inBag } = useStore();
   const [view, setView] = useState(0);
   const swipeX = useRef<number | null>(null);
   const swiped = useRef(false);
@@ -58,7 +58,7 @@ export function ProductCard({ product: p }: { product: Product }) {
               onClick={() => setView(i)}
               aria-label={`Photo ${i + 1} of 3`}
               aria-current={i === view}
-              className="flex size-[22px] items-center justify-center"
+              className="flex size-7 items-center justify-center"
             >
               <span className={`size-1.5 rounded-full ${i === view ? 'bg-ink' : 'bg-ink/30'}`} />
             </button>
@@ -77,7 +77,9 @@ export function ProductCard({ product: p }: { product: Product }) {
       <p className="-mt-1.5 mb-0 text-sm leading-[1.43] text-muted">{metaLine(p)}</p>
       <div className="flex items-center justify-between gap-2">
         <span className="font-semibold">{money(p.price)}</span>
-        {p.stock > 0 ? (
+        {p.stock > 0 && inBag(p.id) >= p.stock ? (
+          <span className="text-sm text-muted">All {p.stock} in your bag</span>
+        ) : p.stock > 0 ? (
           <button
             type="button"
             onClick={() => add(p, p.hero, defaultSize(p))}

@@ -76,14 +76,50 @@ export const PRODUCTS: Product[] = [
   { id: 'lilac-hair-vine', name: 'Lilac hair vine', image: img('lilac-hair-vine'), alt: 'Bendable gold hair vine of lilac and pink crystal flowers with draped chains and lilac teardrops, held in a hand', category: 'hair', price: 110, rating: 4.92, reviews: 39, badge: 'New', metals: ['gold'], hero: 'gold', stone: 'lilac', includes: 'Hair vine', sizes: ['One size, bendable'], stock: 7, description: 'Lilac and pink crystal flowers on a bendable wire, with draped chains and small teardrops. Shape it into a crown or weave it through a braid.' },
 ];
 
-export const REVIEWS = [
-  { name: 'Sam R.', piece: 'Laurel vine set', date: 'November 2026', text: 'The leaves catch the light every time I turn my head. The pearl drop sits exactly where it should.' },
-  { name: 'Jordan K.', piece: 'Heritage kundan set', date: 'October 2026', text: 'Wore it for a wedding and was asked about it all night. The beads are heavier and richer than the photos show.' },
-  { name: 'Rin M.', piece: 'Midnight drop set', date: 'October 2026', text: 'The blue is deep without being dark. The earrings are comfortable enough to keep on until the end of the evening.' },
-  { name: 'Noor A.', piece: 'Rani pearl bridal set', date: 'December 2026', text: 'Wore every piece on my wedding day. The pearls moved beautifully and nothing pulled or pinched.' },
-  { name: 'Casey L.', piece: 'Bow tassel earrings', date: 'November 2026', text: 'Light enough to wear all day, and the little pearl and teardrop catch the light when I talk.' },
-  { name: 'Alex T.', piece: 'Ribbon bow suite', date: 'September 2026', text: 'Bought it as a gift and the box alone got a reaction. Every piece matches perfectly.' },
+export interface Review { id: string; name: string; date: string; rating: number; text: string }
+
+/** Written reviews, one or more per piece. `id` is the product id. */
+export const REVIEWS: Review[] = [
+  { id: 'laurel-vine-set', name: 'Sam R.', date: 'November 2026', rating: 5, text: 'The leaves catch the light every time I turn my head. The pearl drop sits exactly where it should.' },
+  { id: 'heritage-kundan-set', name: 'Jordan K.', date: 'October 2026', rating: 5, text: 'Wore it for a wedding and was asked about it all night. The beads are heavier and richer than the photos show.' },
+  { id: 'midnight-drop-set', name: 'Rin M.', date: 'October 2026', rating: 5, text: 'The blue is deep without being dark. The earrings are comfortable enough to keep on until the end of the evening.' },
+  { id: 'rani-pearl-bridal-set', name: 'Noor A.', date: 'December 2026', rating: 5, text: 'Wore every piece on my wedding day. The pearls moved beautifully and nothing pulled or pinched.' },
+  { id: 'bow-tassel-earrings', name: 'Casey L.', date: 'November 2026', rating: 5, text: 'Light enough to wear all day, and the little pearl and teardrop catch the light when I talk.' },
+  { id: 'ribbon-bow-suite', name: 'Alex T.', date: 'September 2026', rating: 5, text: 'Bought it as a gift and the box alone got a reaction. Every piece matches perfectly.' },
+  { id: 'frost-vine-set', name: 'Morgan P.', date: 'November 2026', rating: 5, text: 'Bright without looking costume. The teardrop hangs straight and the clasp is easy on my own.' },
+  { id: 'blossom-drape-choker', name: 'Ellis W.', date: 'December 2026', rating: 5, text: 'The pink is soft rather than sugary, and the drape sits right on the collarbone.' },
+  { id: 'fleur-chain', name: 'Priya S.', date: 'October 2026', rating: 5, text: 'My everyday piece now. It lies flat under a shirt collar and layers well with a longer chain.' },
+  { id: 'petite-bow-necklace', name: 'Jamie O.', date: 'December 2026', rating: 4, text: 'Very delicate and pretty. I went up to the 50 cm length so the bow sits a little lower.' },
+  { id: 'emerald-pearl-choker', name: 'Hana Y.', date: 'December 2026', rating: 5, text: 'The green stone is the star. Five rows of pearls make it feel far more expensive than it is.' },
+  { id: 'velvet-jhumka-bangles', name: 'Sana M.', date: 'November 2026', rating: 5, text: 'The maroon velvet looks rich in person and the jhumkas make a lovely sound. Size 2.6 fits me perfectly.' },
+  { id: 'ruby-vine-bracelet', name: 'Taylor B.', date: 'December 2026', rating: 5, text: 'Dainty and festive at once. The clasp folds over and has not come undone once.' },
+  { id: 'pearl-wreath-earrings', name: 'Robin C.', date: 'November 2026', rating: 5, text: 'Small enough for work, special enough for dinner. The bow is very neatly finished.' },
+  { id: 'bow-solitaire-drops', name: 'Avery N.', date: 'December 2026', rating: 5, text: 'The little drop moves when I do. Comfortable to sleep in, which I did not expect.' },
+  { id: 'cherry-pearl-studs', name: 'Mei L.', date: 'December 2026', rating: 4, text: 'So sweet. The pearl is a touch larger than I imagined, which I ended up liking.' },
+  { id: 'lilac-hair-vine', name: 'Quinn D.', date: 'December 2026', rating: 5, text: 'Bent it into a crown for a garden party and wove it into a braid the next week. Held its shape both times.' },
 ];
+
+/** Reviews shown on the home page. */
+export const FEATURED_REVIEWS = ['laurel-vine-set', 'rani-pearl-bridal-set', 'midnight-drop-set', 'bow-tassel-earrings', 'heritage-kundan-set', 'velvet-jhumka-bangles']
+  .map((id) => REVIEWS.find((r) => r.id === id)!);
+
+/** Curated lists that are not categories: shown at #/shop?list=<key>. */
+export const LISTS: Record<string, { title: string; match: (p: Product) => boolean }> = {
+  new: { title: 'New in', match: (p) => p.badge === 'New' },
+  best: { title: 'Bestsellers', match: (p) => p.badge === 'Bestseller' },
+  bow: { title: 'The bow edit', match: (p) => ['ribbon-bow-suite', 'petite-bow-necklace', 'bow-tassel-earrings', 'bow-solitaire-drops', 'pearl-wreath-earrings'].includes(p.id) },
+  gifts: { title: 'Gifts under $150', match: (p) => p.price <= 150 },
+};
+
+/** Store contact details. Replace these before going live. */
+export const STORE = {
+  email: 'hello@example.com',
+  social: [
+    { name: 'Instagram', url: 'https://www.instagram.com/' },
+    { name: 'Pinterest', url: 'https://www.pinterest.com/' },
+    { name: 'TikTok', url: 'https://www.tiktok.com/' },
+  ],
+};
 
 export const DELIVERY = [
   { id: 'standard', name: 'Standard', meta: '5 to 7 business days, insured', cost: 0 },
@@ -93,6 +129,7 @@ export const DELIVERY = [
 export type DeliveryId = (typeof DELIVERY)[number]['id'];
 
 export const byId = (id: string) => PRODUCTS.find((p) => p.id === id);
+export const reviewsFor = (id: string) => REVIEWS.filter((r) => r.id === id);
 export const money = (n: number) => '$' + n.toLocaleString('en-US');
 export const defaultSize = (p: Product) => p.sizes[Math.min(1, p.sizes.length - 1)];
 export const sizeTitle = (p: Product) =>

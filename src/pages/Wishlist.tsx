@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { byId, defaultSize } from '../data';
 import { useStore } from '../store';
 import { HeartIcon } from '../components/Icons';
@@ -7,7 +6,6 @@ import { ProductCard } from '../components/ProductCard';
 export function Wishlist() {
   const { wishlist, removeWish, add } = useStore();
   const items = wishlist.map(byId).filter((p) => p !== undefined);
-  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (
     <main className="mx-auto max-w-[1280px] px-6 pt-8">

@@ -8,7 +8,9 @@ export type Route =
   | { name: 'shop'; cat: string; list: string }
   | { name: 'product'; id: string; tab?: string }
   | { name: 'wishlist' }
-  | { name: 'checkout' };
+  | { name: 'checkout' }
+  | { name: 'account' }
+  | { name: 'info'; slug: string };
 
 function parseHash(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
@@ -23,6 +25,10 @@ function parseHash(hash: string): Route {
       return { name: 'wishlist' };
     case 'checkout':
       return { name: 'checkout' };
+    case 'account':
+      return { name: 'account' };
+    case 'info':
+      return { name: 'info', slug: parts[1] ?? '' };
     default:
       return { name: 'home', anchor: q.get('to') ?? undefined };
   }
@@ -43,6 +49,10 @@ export function hrefFor(r: Route): string {
       return '#/wishlist';
     case 'checkout':
       return '#/checkout';
+    case 'account':
+      return '#/account';
+    case 'info':
+      return `#/info/${r.slug}`;
     default:
       return r.anchor ? `#/?to=${r.anchor}` : '#/';
   }
@@ -61,6 +71,28 @@ export function useRoute() {
 export const navigate = (r: Route) => {
   window.location.hash = hrefFor(r);
 };
+
+/** A key that changes when the visitor moves to a different page (not when only a tab or anchor changes). */
+export const pageKey = (r: Route) =>
+  r.name === 'shop' ? `shop:${r.cat}:${r.list}` : r.name === 'product' ? `product:${r.id}` : r.name === 'info' ? `info:${r.slug}` : r.name;
+
+/** Jump to the top without the smooth-scroll animation used for in-page anchors. */
+export const scrollTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+
+/* ---------- Past orders, kept on this device for the account page ---------- */
+
+export interface SavedOrder {
+  no: string; date: string; email: string; total: string; method: string;
+  lines: { qty: number; name: string; meta: string; price: string }[];
+  rows: [string, string][]; address: string; pay: string;
+}
+const ORDERS_KEY = 'noir-one-orders-v1';
+export function loadOrders(): SavedOrder[] {
+  try { const d = JSON.parse(localStorage.getItem(ORDERS_KEY) ?? '[]'); return Array.isArray(d) ? d : []; } catch { return []; }
+}
+export function saveOrder(o: SavedOrder) {
+  try { localStorage.setItem(ORDERS_KEY, JSON.stringify([o, ...loadOrders()].slice(0, 10))); } catch { /* storage unavailable */ }
+}
 
 /* ---------- Store: cart, wishlist and overlays ---------- */
 
@@ -83,6 +115,8 @@ interface Store {
   cartCount: number;
   subtotal: number;
   add: (p: Product, metal: MetalKey, size: string) => void;
+  /** How many of a piece are in the bag, across metals and sizes. */
+  inBag: (id: string) => number;
   setQty: (key: string, delta: number) => void;
   clearCart: () => void;
   isWished: (id: string) => boolean;
@@ -104,7 +138,9 @@ function load(): { cart: CartLine[]; wishlist: string[] } {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { cart: [], wishlist: [] };
     const d = JSON.parse(raw);
-    const cart = Array.isArray(d.cart) ? d.cart.filter((l: CartLine) => byId(l.id)) : [];
+    const cart = Array.isArray(d.cart)
+      ? d.cart.filter((l: CartLine) => byId(l.id) && l.qty > 0).map((l: CartLine) => ({ ...l, qty: Math.min(l.qty, byId(l.id)!.stock) })).filter((l: CartLine) => l.qty > 0)
+      : [];
     const wishlist = Array.isArray(d.wishlist) ? d.wishlist.filter((id: string) => byId(id)) : [];
     return { cart, wishlist };
   } catch {
@@ -132,6 +168,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (p.stock === 0) return;
     const key = `${p.id}|${metal}|${size}`;
     setCart((c) => {
+      // Never put more of a piece in the bag than we have in stock.
+      if (c.filter((l) => l.id === p.id).reduce((a, l) => a + l.qty, 0) >= p.stock) return c;
       const i = c.findIndex((l) => l.key === key);
       if (i < 0) return [...c, { key, id: p.id, metal, size, qty: 1 }];
       const next = c.slice();
@@ -144,7 +182,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setQty = useCallback((key: string, delta: number) => {
-    setCart((c) => c.map((l) => (l.key === key ? { ...l, qty: l.qty + delta } : l)).filter((l) => l.qty > 0));
+    setCart((c) => {
+      const line = c.find((l) => l.key === key);
+      if (!line) return c;
+      const stock = byId(line.id)?.stock ?? 0;
+      const others = c.filter((l) => l.id === line.id && l.key !== key).reduce((a, l) => a + l.qty, 0);
+      const qty = Math.min(line.qty + delta, stock - others);
+      return c.map((l) => (l.key === key ? { ...l, qty } : l)).filter((l) => l.qty > 0);
+    });
   }, []);
 
   const toggleWish = useCallback((id: string) => {
@@ -157,6 +202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const subtotal = cart.reduce((a, l) => a + (byId(l.id)?.price ?? 0) * l.qty, 0);
     return {
       cart, wishlist, cartCount, subtotal, add, setQty,
+      inBag: (id) => cart.filter((l) => l.id === id).reduce((a, l) => a + l.qty, 0),
       clearCart: () => setCart([]),
       isWished: (id) => wishlist.includes(id),
       toggleWish, removeWish,

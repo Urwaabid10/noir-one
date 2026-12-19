@@ -63,7 +63,7 @@ export function useCartLines() {
 /* ---------- Cart drawer ---------- */
 
 export function CartDrawer() {
-  const { drawerOpen, setDrawerOpen, setQty, cartCount, subtotal } = useStore();
+  const { drawerOpen, setDrawerOpen, setQty, cartCount, subtotal, inBag } = useStore();
   const [asReceipt, setAsReceipt] = useState(false);
   const lines = useCartLines();
   const close = () => setDrawerOpen(false);
@@ -98,11 +98,12 @@ export function CartDrawer() {
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex justify-between gap-2"><span className="leading-tight font-semibold">{product.name}</span><span className="font-semibold">{price}</span></div>
                 <span className="-mt-1 text-sm text-muted">{meta}</span>
+                {inBag(product.id) >= product.stock && <span className="-mt-1 text-xs font-semibold text-accent-ink">Only {product.stock} in stock</span>}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1">
                     <button type="button" className="flex size-9 items-center justify-center rounded-full bg-strong" aria-label={`Decrease quantity of ${product.name}`} onClick={() => setQty(line.key, -1)}><MinusIcon /></button>
                     <span aria-live="polite" className="min-w-7 text-center font-semibold">{line.qty}</span>
-                    <button type="button" className="flex size-9 items-center justify-center rounded-full bg-strong" aria-label={`Increase quantity of ${product.name}`} onClick={() => setQty(line.key, 1)}><PlusIcon /></button>
+                    <button type="button" disabled={inBag(product.id) >= product.stock} className="flex size-9 items-center justify-center rounded-full bg-strong disabled:opacity-40" aria-label={`Increase quantity of ${product.name}`} onClick={() => setQty(line.key, 1)}><PlusIcon /></button>
                   </div>
                   <button type="button" className="py-2 text-sm text-body hover:underline" onClick={() => setQty(line.key, -line.qty)}>Remove</button>
                 </div>
@@ -136,7 +137,7 @@ export function CartDrawer() {
 /* ---------- Quick view (opened from the revolving gallery) ---------- */
 
 export function QuickViewModal() {
-  const { quick, setQuick, add, isWished, toggleWish } = useStore();
+  const { quick, setQuick, add, isWished, toggleWish, inBag } = useStore();
   const p = quick ? byId(quick.id) : undefined;
   const [metal, setMetal] = useState<MetalKey>('gold');
   const [size, setSize] = useState('');
@@ -169,8 +170,8 @@ export function QuickViewModal() {
           <Swatches product={p} value={metal} onChange={setMetal} />
           <Pills label={sizeTitle(p)} options={p.sizes} value={size} onChange={setSize} />
           <div className="mt-1 flex gap-2">
-            <button type="button" className="btn-primary flex-1" disabled={p.stock === 0} onClick={() => add(p, metal, size)}>
-              {p.stock === 0 ? 'Sold out' : 'Add to bag'}
+            <button type="button" className="btn-primary flex-1" disabled={p.stock === 0 || inBag(p.id) >= p.stock} onClick={() => add(p, metal, size)}>
+              {p.stock === 0 ? 'Sold out' : inBag(p.id) >= p.stock ? `All ${p.stock} are in your bag` : 'Add to bag'}
             </button>
             <button type="button" className="btn-secondary w-12 px-0" aria-pressed={saved} aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'} onClick={() => toggleWish(p.id)}>
               <HeartIcon size={20} filled={saved} />
@@ -193,9 +194,11 @@ export function SearchOverlay() {
   useEffect(() => { if (searchOpen) setQ(''); }, [searchOpen]);
   if (!searchOpen) return null;
   const qq = q.trim().toLowerCase();
-  const results = PRODUCTS.filter((p) =>
-    !qq || [p.name, CATEGORIES[p.category], ...p.metals.map((m) => METALS[m].name), STONES[p.stone].name].join(' ').toLowerCase().includes(qq),
-  ).slice(0, 6);
+  const matches = PRODUCTS.filter((p) =>
+    !qq || qq.split(/\s+/).every((w) =>
+      [p.name, CATEGORIES[p.category], ...p.metals.map((m) => METALS[m].name), STONES[p.stone].name, p.includes, p.description].join(' ').toLowerCase().includes(w)),
+  );
+  const results = matches.slice(0, 6);
 
   return (
     <div className="fixed inset-0 z-[90]">
@@ -205,7 +208,7 @@ export function SearchOverlay() {
           <div className="flex h-14 items-center gap-2 rounded-full border border-hair pr-2 pl-5 shadow-float">
             <SearchIcon size={20} />
             <label htmlFor="search" className="sr-only">Search jewelry</label>
-            <input id="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search necklaces, chokers, crystal" className="h-12 flex-1 border-0 bg-transparent text-base outline-none" />
+            <input id="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search earrings, bangles, pearl, bridal" className="h-12 flex-1 border-0 bg-transparent text-base outline-none" />
             <button type="button" className="btn-icon bg-strong" aria-label="Close search" onClick={close}><CloseIcon /></button>
           </div>
           {results.map((p) => (
@@ -219,6 +222,7 @@ export function SearchOverlay() {
             </a>
           ))}
           {results.length === 0 && <p className="m-2 text-sm text-muted">No pieces match “{q}”.</p>}
+          {matches.length > results.length && <p className="m-2 text-sm text-muted">{matches.length - results.length} more {matches.length - results.length === 1 ? 'piece matches' : 'pieces match'}. Add another word to narrow it down.</p>}
         </form>
       </div>
     </div>

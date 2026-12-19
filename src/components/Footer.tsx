@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { STORE } from '../data';
 
-const COLUMNS = [
-  { title: 'Support', links: ['Contact us', 'Size guide', 'Track an order', 'Book a fitting'] },
-  { title: 'Shopping & care', links: ['Shipping', 'Returns', 'Materials and care', 'Gift cards'] },
-  { title: 'NOIR-ONE', links: ['Our story', 'Recycled metals', 'Careers', 'Press'] },
+const COLUMNS: { title: string; links: [string, string][] }[] = [
+  { title: 'Support', links: [['Contact us', '#/info/contact'], ['Size guide', '#/info/size-guide'], ['Track an order', '#/info/track-order'], ['Book a fitting', '#/info/fitting']] },
+  { title: 'Shopping & care', links: [['Shipping', '#/info/shipping'], ['Returns', '#/info/returns'], ['Materials and care', '#/info/care'], ['Gift cards', '#/info/gift-cards']] },
+  { title: 'NOIR-ONE', links: [['Our story', '#/?to=story'], ['Recycled metals', '#/info/recycled-metals'], ['Careers', '#/info/careers'], ['Press', '#/info/press']] },
 ];
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -50,34 +51,24 @@ export function Footer() {
             {COLUMNS.map((c) => (
               <div key={c.title} className="flex flex-col gap-2.5">
                 <h3 className="m-0 mb-1 text-base font-medium">{c.title}</h3>
-                {c.links.map((l) =>
-                  l === 'Our story' ? (
-                    <a key={l} href="#/?to=story" className="text-sm text-body no-underline hover:underline">{l}</a>
-                  ) : (
-                    <a key={l} href="#/" className="text-sm text-body no-underline hover:underline">{l}</a>
-                  ),
-                )}
+                {c.links.map(([label, href]) => (
+                  <a key={label} href={href} className="py-0.5 text-sm text-body no-underline hover:underline">{label}</a>
+                ))}
               </div>
             ))}
           </div>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-hair-soft pt-5 text-[13px] text-muted">
           <span>
-            © 2026 NOIR-ONE · <a href="#/" className="text-accent-ink">Privacy</a> · <a href="#/" className="text-accent-ink">Terms</a> · <a href="#/" className="text-accent-ink">Accessibility</a>
+            © 2026 NOIR-ONE · <a href="#/info/privacy" className="text-accent-ink">Privacy</a> · <a href="#/info/terms" className="text-accent-ink">Terms</a> · <a href="#/info/accessibility" className="text-accent-ink">Accessibility</a>
           </span>
           <span className="flex flex-wrap items-center gap-4">
-            <a href="#/" className="text-body">Instagram</a>
-            <a href="#/" className="text-body">Pinterest</a>
-            <a href="#/" className="text-body">TikTok</a>
-            <label className="flex items-center gap-1.5">
-              <span className="sr-only">Region and currency</span>
-              <select className="h-9 rounded-full border border-hair bg-canvas px-3 text-[13px]">
-                <option>United States · USD · English</option>
-                <option>United Kingdom · GBP · English</option>
-                <option>European Union · EUR · English</option>
-                <option>UAE · AED · English</option>
-              </select>
-            </label>
+            {STORE.social.map((s) => (
+              <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="text-body">
+                {s.name}<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ))}
+            <span className="rounded-full border border-hair px-3 py-1.5" aria-label="Prices shown in US dollars">United States · USD</span>
           </span>
         </div>
       </div>

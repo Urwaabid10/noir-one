@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-/* NOIR-ONE tokens: ivory canvas, noir ink, Rausch coral accent. */
+/* NOIR-ONE tokens: ivory canvas, noir ink, coral accent.
+   Buttons use a deeper coral (#e00b41) so white text passes WCAG AA (4.9:1);
+   the brighter #ff385c is kept for hearts and other non-text marks. */
 @theme {
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
@@ -15,8 +17,8 @@
   --color-ink: #1f1d1b;
   --color-body: #3d3935;
   --color-muted: #6b645c;
-  --color-primary: #ff385c;
-  --color-primary-active: #e00b41;
+  --color-primary: #e00b41;
+  --color-primary-active: #c4093a;
   --color-primary-disabled: #ffd1da;
   --color-primary-soft: #fff0f3;
   --color-accent-ink: #c4093a;
@@ -50,7 +52,7 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-medium text-white transition-colors hover:bg-primary-active active:bg-primary-active disabled:bg-primary-disabled;
+    @apply inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-medium text-white transition-colors hover:bg-primary-active active:bg-primary-active disabled:bg-strong disabled:text-muted;
   }
   .btn-secondary {
     @apply inline-flex h-12 items-center justify-center rounded-lg border border-ink bg-transparent px-6 text-base font-medium transition-colors hover:bg-soft;
@@ -69,6 +71,18 @@
     background-size: 16px 12px;
   }
   .no-scrollbar { scrollbar-width: thin; }
+  .prose-info h2 { @apply mt-8 mb-2 text-lg font-semibold text-ink; }
+  .prose-info p, .prose-info li { @apply text-body leading-[1.6]; }
+  .prose-info p { @apply my-3; }
+  .prose-info ul { @apply my-3 pl-5; }
+  .prose-info a { @apply text-ink underline; }
+  .prose-info table { @apply my-4 w-full border-collapse text-sm; }
+  .prose-info th, .prose-info td { @apply border-b border-hair py-2 pr-4 text-left align-top; }
+  .prose-info th { @apply font-semibold text-ink; }
+}
+
+@media (max-width: 743px) {
+  body.has-buy-bar { padding-bottom: 76px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

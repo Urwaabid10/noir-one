@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { byId, CATEGORIES, defaultSize, METALS, money, PRODUCTS, REVIEWS, sizeTitle, STONES, type MetalKey } from '../data';
+import { byId, CATEGORIES, defaultSize, METALS, money, PRODUCTS, reviewsFor, sizeTitle, STONES, type MetalKey, type Product } from '../data';
 import { hrefFor, useStore } from '../store';
 import { ChevronLeft, HeartIcon, StarIcon } from '../components/Icons';
 import { Pills, Swatches } from '../components/Options';
@@ -14,9 +14,37 @@ const TABS = [
 ] as const;
 type TabKey = (typeof TABS)[number][0];
 
+/** Materials and care copy written from the piece's own metal, stone and category. */
+function careFor(p: Product): string[] {
+  const metal = {
+    silver: 'Sterling silver, cast from recycled stock and hallmarked.',
+    gold: '18k gold vermeil: a thick layer of 18k gold over recycled sterling silver.',
+    antique: 'Antique gold: a warm, darkened gold finish over recycled metal.',
+  }[p.hero];
+  const stone = {
+    crystal: 'Set with hand-placed clear crystals.',
+    pearl: 'Set with pearls and crystal accents.',
+    sapphire: 'Set with a sapphire-blue crystal ringed in clear crystal.',
+    pink: 'Set with pink crystal blossoms.',
+    kundan: p.id === 'heritage-kundan-set' ? 'Hand-set kundan with glass jade beads.' : 'Hand-set kundan stones with pearl clusters.',
+    emerald: 'Set with an emerald-green crystal framed in clear crystal.',
+    ruby: 'Set with ruby-red crystals and small green crystal leaves.',
+    lilac: 'Lilac and pink crystal flowers on a bendable wire.',
+  }[p.stone];
+  const care = {
+    necklaces: 'Fasten the clasp before you put the necklace away, and store it flat so the chain does not tangle.',
+    chokers: 'Fasten the clasp before you put the choker away, and store it flat so the strands do not tangle.',
+    sets: 'Store each piece of the set in its own pouch so stones do not rub against each other.',
+    earrings: 'Wipe the posts with a little alcohol now and then, and store the pair together on its card.',
+    bracelets: p.id === 'velvet-jhumka-bangles' ? 'Keep the velvet dry and brush it gently to lift the pile. Hang the jhumkas free when you store them.' : 'Close the clasp before you store it so the links do not catch.',
+    hair: 'Bend the wire gently between the flowers, never at a flower, and store it flat.',
+  }[p.category];
+  return [`${metal} ${stone}`, `Put it on after perfume and lotion, and take it off to swim or shower. ${care}`];
+}
+
 export function ProductPage({ id, tab }: { id: string; tab?: string }) {
   const p = byId(id);
-  const { add, isWished, toggleWish } = useStore();
+  const { add, isWished, toggleWish, inBag } = useStore();
   const [metal, setMetal] = useState<MetalKey>(p?.hero ?? 'silver');
   const [size, setSize] = useState(p ? defaultSize(p) : '');
   const [view, setView] = useState(0);
@@ -30,8 +58,13 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
     const t = (TABS.find((x) => x[0] === tab)?.[0] as TabKey) ?? 'details';
     setActiveTab(t);
     if (t === 'reviews') setTimeout(() => document.getElementById('info')?.scrollIntoView({ block: 'start' }), 0);
-    else window.scrollTo(0, 0);
   }, [id, tab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Phones show a fixed purchase bar; pad the page so it never covers the footer.
+  useEffect(() => {
+    document.body.classList.add('has-buy-bar');
+    return () => document.body.classList.remove('has-buy-bar');
+  }, []);
 
   if (!p) {
     return (
@@ -45,9 +78,12 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
   const saved = isWished(p.id);
   const related = [...PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id), ...PRODUCTS.filter((x) => x.category !== p.category)].slice(0, 4);
   const soldOut = p.stock === 0;
+  const allInBag = !soldOut && inBag(p.id) >= p.stock;
+  const buyLabel = soldOut ? 'Sold out' : allInBag ? `All ${p.stock} are in your bag` : 'Add to bag';
+  const reviews = reviewsFor(p.id);
 
   return (
-    <main className="mx-auto max-w-[1440px] px-6 pt-6 pb-24 tab:pb-0">
+    <main className="mx-auto max-w-[1440px] px-6 pt-6">
       <a href={hrefFor({ name: 'shop', cat: p.category, list: 'all' })} className="inline-flex items-center gap-1 py-2 text-sm text-muted no-underline hover:underline">
         <ChevronLeft size={14} /> {CATEGORIES[p.category]}
       </a>
@@ -100,16 +136,16 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
           <Swatches product={p} value={metal} onChange={setMetal} />
           <Pills label={sizeTitle(p)} options={p.sizes} value={size} onChange={setSize} />
           {p.stock > 0 && p.stock <= 3 && <span className="text-xs font-bold">Only {p.stock} left</span>}
-          <button type="button" className="btn-primary w-full" disabled={soldOut} onClick={() => add(p, metal, size)}>
-            {soldOut ? 'Sold out' : 'Add to bag'}
+          <button type="button" className="btn-primary w-full" disabled={soldOut || allInBag} onClick={() => add(p, metal, size)}>
+            {buyLabel}
           </button>
           <button type="button" className="btn-secondary w-full gap-2" aria-pressed={saved} onClick={() => toggleWish(p.id)}>
             <HeartIcon size={18} filled={saved} /> {saved ? 'Saved to wishlist' : 'Save to wishlist'}
           </button>
           <ul className="m-0 flex list-none flex-col gap-1.5 border-t border-hair p-0 pt-3 text-sm leading-[1.43] text-body">
-            <li>We adjust lengths for free within 60 days.</li>
+            <li>{p.category === 'earrings' || p.category === 'hair' ? 'Returns within 30 days, unworn.' : 'Free size adjustments within 60 days.'}</li>
             <li>Insured shipping, free on standard delivery.</li>
-            <li>Recycled metals, hallmarked.</li>
+            <li>Gift boxed, with a polishing cloth.</li>
           </ul>
         </aside>
       </div>
@@ -152,28 +188,31 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
           )}
           {activeTab === 'care' && (
             <div className="flex flex-col gap-3">
-              <p className="m-0">Sterling silver and 18k gold vermeil are cast from recycled stock and hallmarked. Stones are hand-set crystal, freshwater pearl and, on the Heritage set, kundan with glass jade beads.</p>
-              <p className="m-0">Put pieces on after perfume and lotion, and take them off to swim or shower. Wipe with the cloth in your box and store each piece flat in its own pouch so the chains do not tangle.</p>
+              {careFor(p).map((t) => <p key={t} className="m-0">{t}</p>)}
+              <a href="#/info/care" className="text-sm font-semibold text-ink underline">Materials and care guide</a>
             </div>
           )}
           {activeTab === 'shipping' && (
             <div className="flex flex-col gap-3">
               <p className="m-0">Standard delivery is free and arrives in 5 to 7 business days. Express and insured priority are available at checkout.</p>
-              <p className="m-0">Return unworn pieces within 30 days. We adjust chain lengths and ring sizes for free within 60 days of delivery.</p>
+              <p className="m-0">Return unworn pieces within 30 days. {p.category === 'earrings' ? 'Earrings must be unworn with their seal intact.' : 'We adjust sizes for free within 60 days of delivery.'}</p>
+              <a href="#/info/size-guide" className="text-sm font-semibold text-ink underline">Size guide</a>
             </div>
           )}
           {activeTab === 'reviews' && (
             <div className="flex flex-col gap-6">
               <div className="flex items-center gap-4">
                 <span className="text-[64px] leading-[1.08] font-bold tracking-[-1px] text-ink">{p.rating.toFixed(2)}</span>
-                <span className="text-sm text-muted">from {p.reviews} reviews</span>
+                <span className="text-sm text-muted">from {p.reviews} ratings</span>
               </div>
-              {REVIEWS.map((r) => (
+              {reviews.map((r) => (
                 <div key={r.name} className="border-t border-hair-soft pt-4">
+                  <div className="mb-1.5 flex gap-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>{Array.from({ length: r.rating }, (_, i) => <StarIcon key={i} />)}</div>
                   <p className="m-0 mb-1.5">{r.text}</p>
                   <span className="text-sm text-muted"><strong className="font-semibold text-ink">{r.name}</strong> · {r.date}</span>
                 </div>
               ))}
+              {reviews.length === 0 && <p className="m-0 text-sm text-muted">No written reviews for this piece yet.</p>}
             </div>
           )}
         </div>
@@ -192,7 +231,7 @@ export function ProductPage({ id, tab }: { id: string; tab?: string }) {
           <span className="block truncate text-sm font-semibold">{p.name}</span>
           <span className="block text-sm text-muted">{money(p.price)} · {size}</span>
         </div>
-        <button type="button" className="btn-primary" disabled={soldOut} onClick={() => add(p, metal, size)}>{soldOut ? 'Sold out' : 'Add to bag'}</button>
+        <button type="button" className="btn-primary shrink-0" disabled={soldOut || allInBag} onClick={() => add(p, metal, size)}>{soldOut ? 'Sold out' : allInBag ? 'In your bag' : 'Add to bag'}</button>
       </div>
     </main>
   );

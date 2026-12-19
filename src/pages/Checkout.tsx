@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DELIVERY, money, type DeliveryId } from '../data';
-import { useStore } from '../store';
+import { saveOrder, scrollTop, useStore } from '../store';
 import { ProductPhoto } from '../components/Photo';
 import { Receipt, useCartLines, type ReceiptLine } from '../components/Overlays';
 
@@ -67,7 +67,7 @@ export function Checkout() {
   const [order, setOrder] = useState<Order | null>(null);
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ ...s, step: Math.min(s.step, 4) })); } catch { /* ignore */ } }, [s]);
-  useEffect(() => { window.scrollTo(0, 0); }, [s.step]);
+  useEffect(() => { scrollTop(); }, [s.step, order]);
 
   const step = order ? 5 : s.step;
   const go = (n: number) => { setErrors({}); setS({ ...s, step: n }); };
@@ -88,19 +88,30 @@ export function Checkout() {
     if (s.pay === 'card') {
       const e: Record<string, string> = {};
       CARD_FIELDS.forEach((fd) => { if (!card[fd.id].trim()) e[fd.id] = `Enter your ${fd.label.toLowerCase()}`; });
-      if (!e.card && card.card.replace(/\D/g, '').length < 12) e.card = 'Check your card number';
+      const digits = card.card.replace(/\D/g, '');
+      if (!e.card && (digits.length < 12 || digits.length > 19)) e.card = 'Check your card number';
+      const m = card.exp.replace(/\s/g, '').match(/^(\d{2})\/?(\d{2})$/);
+      if (!e.exp) {
+        const now = new Date();
+        const mm = m ? +m[1] : 0, yy = m ? 2000 + +m[2] : 0;
+        if (!m || mm < 1 || mm > 12) e.exp = 'Enter the expiry as MM / YY';
+        else if (yy < now.getFullYear() || (yy === now.getFullYear() && mm < now.getMonth() + 1)) e.exp = 'This card has expired';
+      }
+      if (!e.cvc && !/^\d{3,4}$/.test(card.cvc.trim())) e.cvc = 'Enter the 3 or 4 digits on the back of your card';
       if (Object.keys(e).length) { setErrors(e); document.getElementById(`co-${Object.keys(e)[0]}`)?.focus(); return; }
     }
     go(4);
   };
   const place = () => {
     const now = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    setOrder({
+    const o: Order = {
       no: 'NO-' + (260000 + Math.floor(Math.random() * 9999)), date: now, first: f.first, email: f.email,
       lines: lines.map((l) => ({ qty: l.line.qty, name: l.product.name, meta: l.meta, price: l.price })),
       sub: money(subtotal), ship: delivery.cost ? money(delivery.cost) : 'Free', total: money(total),
       method: `${delivery.name} shipping`, address: addressText, pay: s.pay === 'card' ? `card ending ${last4}` : PAY_NAMES[s.pay],
-    });
+    };
+    setOrder(o);
+    saveOrder({ no: o.no, date: o.date, email: o.email, total: o.total, method: o.method, lines: o.lines, rows: [['Subtotal', o.sub], [o.method, o.ship]], address: o.address, pay: o.pay });
     clearCart();
     setCard({ card: '', exp: '', cvc: '' });
     setS({ ...s, step: 1 });
@@ -222,7 +233,7 @@ export function Checkout() {
             <section className="mx-auto flex max-w-[420px] flex-col items-center gap-6">
               <div className="text-center" role="status">
                 <h2 className="h-section">Thank you, {order.first}</h2>
-                <p className="mt-1 mb-0 text-body">Your receipt is below. We sent a copy to {order.email}.</p>
+                <p className="mt-1 mb-0 text-body">Your receipt is below. A copy is saved in your account, and we will email {order.email} when it ships.</p>
               </div>
               <Receipt
                 title={`Order ${order.no} · ${order.date}`}
@@ -233,6 +244,7 @@ export function Checkout() {
               />
               <div className="no-print flex flex-wrap justify-center gap-3">
                 <a href="#/" className="btn-primary px-8 no-underline">Continue shopping</a>
+                <a href="#/account" className="btn-secondary text-ink no-underline">View in your account</a>
                 {window.self === window.top && <button type="button" className="btn-secondary" onClick={() => window.print()}>Print receipt</button>}
               </div>
             </section>

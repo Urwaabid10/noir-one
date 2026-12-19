@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CATEGORIES, METALS, PRODUCTS, STONES, type CategoryKey, type MetalKey, type Product, type StoneKey } from '../data';
+import { CATEGORIES, LISTS, METALS, PRODUCTS, STONES, type CategoryKey, type MetalKey, type Product, type StoneKey } from '../data';
 import { hrefFor, navigate } from '../store';
 import { ChevronDown, CloseIcon } from '../components/Icons';
 import { Chip } from '../components/Options';
@@ -33,12 +33,11 @@ const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !=
 export function Shop({ cat, list }: { cat: string; list: string }) {
   const [f, setF] = useFilters();
   const [open, setOpen] = useState<null | 'price' | 'metal' | 'stone' | 'stock'>(null);
-  useEffect(() => { window.scrollTo(0, 0); setOpen(null); }, [cat, list]);
+  useEffect(() => { setOpen(null); }, [cat, list]);
 
   let results = PRODUCTS.filter((p) =>
     (cat === 'all' || p.category === cat) &&
-    (list !== 'new' || p.badge === 'New') &&
-    (list !== 'best' || p.badge === 'Bestseller') &&
+    (!LISTS[list] || LISTS[list].match(p)) &&
     (!f.metals.length || p.metals.some((m) => f.metals.includes(m))) &&
     (!f.stones.length || f.stones.includes(p.stone)) &&
     PRICES[f.price][1](p) &&
@@ -48,7 +47,8 @@ export function Shop({ cat, list }: { cat: string; list: string }) {
   if (f.sort === 'price-desc') results = [...results].sort((a, b) => b.price - a.price);
   if (f.sort === 'rating') results = [...results].sort((a, b) => b.rating - a.rating);
 
-  const title = list === 'new' ? 'New in' : list === 'best' ? 'Bestsellers' : cat === 'all' ? 'All jewelry' : CATEGORIES[cat as CategoryKey];
+  const catName = CATEGORIES[cat as CategoryKey];
+  const title = LISTS[list] ? (catName ? `${LISTS[list].title}: ${catName}` : LISTS[list].title) : catName ?? 'All jewelry';
   const pills = [
     { k: 'price' as const, label: f.price === 'any' ? 'Price' : PRICES[f.price][0] },
     { k: 'metal' as const, label: f.metals.length ? `Metal · ${f.metals.length}` : 'Metal / finish' },
@@ -61,7 +61,9 @@ export function Shop({ cat, list }: { cat: string; list: string }) {
     ...f.stones.map((s) => ({ label: STONES[s].name, remove: () => setF({ ...f, stones: f.stones.filter((x) => x !== s) }) })),
     ...(f.inStock ? [{ label: 'In stock only', remove: () => setF({ ...f, inStock: false }) }] : []),
   ];
-  const clearAll = () => { setF({ ...EMPTY, sort: f.sort }); setOpen(null); navigate({ name: 'shop', cat: 'all', list: 'all' }); };
+  // Clears the filters but keeps the category or list you are browsing.
+  const clearAll = () => { setF({ ...EMPTY, sort: f.sort }); setOpen(null); };
+  const leaveList = () => navigate({ name: 'shop', cat, list: 'all' });
 
   return (
     <main className="mx-auto max-w-[1440px] px-6 pt-8">
@@ -149,8 +151,10 @@ export function Shop({ cat, list }: { cat: string; list: string }) {
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <p className="m-0 font-semibold">Nothing matches those filters</p>
-          <button type="button" onClick={clearAll} className="btn-secondary">Clear all filters</button>
+          <p className="m-0 font-semibold">{active.length ? 'Nothing matches those filters' : 'Nothing here yet'}</p>
+          {active.length > 0
+            ? <button type="button" onClick={clearAll} className="btn-secondary">Clear all filters</button>
+            : <button type="button" onClick={leaveList} className="btn-secondary">See all {catName ?? 'jewelry'}</button>}
         </div>
       )}
     </main>
